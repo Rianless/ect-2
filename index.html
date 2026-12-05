@@ -1361,9 +1361,23 @@ function renderCalSplit(d) {
     const logoGrayStyle = kiaLose?'filter:grayscale(1);opacity:0.72;':'';
     // 시범경기/올스타전/포스트시즌이 있는 날은 칸에 라벨 표시 (KIA 경기가 아니어도 보이도록)
     const spGame = SCH.find(x => x.date===ds && x.round);
+    let spText = spGame?.time;
+    let spColor = d.sub;
+    if (spGame?.status === 'FINAL') {
+      const { away, home, awayScore, homeScore } = spGame;
+      if (awayScore == null || homeScore == null) {
+        spText = '종료';
+      } else if (awayScore === homeScore) {
+        spText = '무승부';
+        spColor = '#FF9500';
+      } else {
+        spText = (awayScore > homeScore ? away : home) + ' 승리';
+        spColor = '#E31837';
+      }
+    }
     // KIA 경기가 있는 날은 시간 앞에 라운드명을 붙이고(아래 calTimeLabel), 없는 날만 팀 로고와 같은 모양의 배지를 표시
     const spLabel = (spGame && !isKiaGame)
-      ? `<div style="display:flex;flex-direction:column;align-items:center;gap:1px"><span style="display:inline-flex;align-items:center;justify-content:center;background:${ROUND_COLORS[roundKey(spGame)]||'#888'};color:#fff;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;line-height:1;min-width:22px;text-align:center">${roundShort(roundKey(spGame))}</span><div style="font-size:7px;color:${d.sub};font-weight:600;line-height:1">${spGame.time}</div></div>`
+      ? `<div style="display:flex;flex-direction:column;align-items:center;gap:1px"><span style="display:inline-flex;align-items:center;justify-content:center;background:${ROUND_COLORS[roundKey(spGame)]||'#888'};color:#fff;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;line-height:1;min-width:22px;text-align:center">${roundShort(roundKey(spGame))}</span><div style="font-size:7px;color:${spColor};font-weight:${spGame.status === 'FINAL' ? 800 : 600};line-height:1">${spText}</div></div>`
       : '';
     cells+=`<div class="cal-cell${isSel?' sel':''}${isPast?' past':''}${isCurrentWeek?' current-week':''}" onclick="selDate('${ds}')">
       <div class="cal-day${isToday?' today':''}${dow===5?' sat':dow===6?' sun':''}" style="color:${dayColor};${dayExtraStyle}">${i}</div>
